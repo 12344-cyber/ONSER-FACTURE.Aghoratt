@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>أجه آجمار — غرفة الأخبار V14</title>
+<title>أجه آجمار — غرفة الأخبار V15</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;900&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ button{font-family:inherit;font-weight:900;font-size:15px;border:0;border-radius
 </head>
 <body>
 <div class="box">
-<div class="hdr"><b>🎬 غرفة الأخبار V14</b><span>قوالب • جذب • حجم صغير • جاهز للبيع</span></div>
+<div class="hdr"><b>🎬 غرفة الأخبار V15</b><span>فيديو احترافي • حجم صغير</span></div>
 
 <div class="prev">
 <canvas id="cv" width="720" height="1280"></canvas>
@@ -693,14 +693,9 @@ renderSlides();document.fonts&&document.fonts.ready.then(drawStill);drawStill();
 <script>
 (()=>{
 "use strict";
-const SALT='CHANGE-ME-2026';
-const hs=s=>{let h=2166136261;for(const c of s+SALT){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return(h>>>0).toString(36).toUpperCase().padStart(7,'0')};
-window.genKey=n=>'AJE-'+hs(n.trim().toLowerCase());
-const isPro=()=>{try{const o=JSON.parse(localStorage.getItem('aje_lic')||'{}');return !!(o.n&&o.k===genKey(o.n))}catch(e){return false}};
-let PRO=isPro();
 const set=(id,v,ev='input')=>{$(id).value=v;$(id).dispatchEvent(new Event(ev))};
+$('qual').insertAdjacentHTML('beforeend','<option value="0.75">540p — توازن الجودة والحجم</option>');
 
-/* قوالب + جملة جذب + حجم متوقع */
 const TPL=[
 ['🚨 عاجل',{theme:'red',cat:'عاجل',music:'synth',tagline:'الخبر كما هو… لحظة بلحظة',hook:'عاجل الآن 🔴'}],
 ['📰 خبر رسمي',{theme:'aje',cat:'خبر',music:'synth',tagline:'الخبر كما هو… لحظة بلحظة',hook:'تابع الخبر 👇'}],
@@ -711,43 +706,58 @@ const TPL=[
 const p=document.createElement('div');p.className='card';
 p.innerHTML=`<h3>🎨 قوالب جاهزة (ضغطة واحدة)</h3><div class="row" id="tpl"></div>
 <label>جملة الجذب (تظهر أول ثانيتين لتوقف المشاهد)</label><input type="text" id="hook" value="تابع الخبر 👇">
+<div class="row"><div><label>شريط تعريفي: الاسم</label><input type="text" id="ltN" placeholder="مثال: محمد ولد أحمد"></div>
+<div><label>المنصب / الصفة</label><input type="text" id="ltR" placeholder="مثال: وزير الداخلية"></div></div>
+<div class="chk"><input type="checkbox" id="smartHl" checked><span>تمييز الأرقام والكلمات المهمة تلقائيًا</span></div>
+<button class="b3" id="thumb">🖼️ تحميل صورة الغلاف (للفيسبوك)</button>
 <div class="note" id="est"></div>`;
 document.querySelector('.card').before(p);
 TPL.forEach(([n,o])=>{const b=document.createElement('button');b.className='b3';b.style.margin='3px 0';b.textContent=n;
  b.onclick=()=>{set('theme',o.theme);set('cat',o.cat);set('tagline',o.tagline);set('hook',o.hook);set('music',o.music,'change');status('✅ طُبّق قالب '+n,'#00e5ff')};$('tpl').appendChild(b)});
-$('hook').addEventListener('input',drawStillSoon);
+['hook','ltN','ltR','smartHl'].forEach(id=>$(id).addEventListener('input',()=>{capCache.clear();drawStillSoon()}));
 
-/* رسم الجذب والعلامة المائية */
+/* تمييز ذكي للأرقام والكلمات المهمة */
+const KW=/^(عاجل|رئيس|الرئيس|الجمهورية|وزير|الوزير|الحكومة|الجيش|الاستقلال|اتفاقية|قرار|مرسوم|حادث|وفاة|تخفيض|مجانا|مجانًا|عرض|خصم|جديد|رسميا|رسميًا)/;
+const _pw=parseWords;
+window.parseWords=function(t){const r=_pw(t);
+ if($('smartHl').checked&&!/\*/.test(t||''))r.forEach(w=>{if(/[0-9٠-٩]/.test(w.t)||KW.test(w.t))w.hl=true});return r};
+
+/* جملة الجذب + الشريط التعريفي */
 function hookDraw(lt,h){const a=back(cl(lt/.35))*(1-cl((lt-1.8)/.4));if(a<=0)return;const px=34*U;
  x.save();x.globalAlpha=cl(a);font(900,px);const tw=x.measureText(h).width+px*1.8,bh=px*2;
  x.translate(W/2,H*.27);const s=Math.max(.01,a)*(1+.03*Math.sin(lt*12));x.scale(s,s);
  rr(-tw/2,-bh/2,tw,bh,bh/2);x.fillStyle=TH.bad;x.fill();x.lineWidth=3*U;x.strokeStyle='#fff';x.stroke();
  x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(h,0,px*.06);x.restore()}
-function wm(){x.save();x.globalAlpha=.55;font(700,20*U);x.textAlign='left';x.textBaseline='middle';
- x.lineWidth=4*U;x.strokeStyle='rgba(0,0,0,.6)';const t='صُنع بـ غرفة الأخبار',X=24*U,Y=H*.2;x.strokeText(t,X,Y);x.fillStyle='#fff';x.fillText(t,X,Y);x.restore()}
+function lowerThird(lt,n,r){const a=ease(cl((lt-.6)/.4))*(1-ease(cl((lt-3.8)/.4)));if(a<=0)return;
+ const px=36*U,sp=26*U;x.save();font(900,px);const w1=x.measureText(n).width;font(700,sp);const w2=r?x.measureText(r).width:0;
+ const bw=Math.max(w1,w2)+60*U,bh=(r?px+sp+34:px+26)*U/U,X=W-24*U-bw+(1-a)*bw,Y=H*(H>W?.62:.6);
+ x.globalAlpha=a;rr(X,Y,bw,bh,10*U);x.fillStyle='rgba(2,10,26,.82)';x.fill();x.fillStyle=TH.acc;x.fillRect(X+bw-8*U,Y,8*U,bh);
+ x.textAlign='right';x.textBaseline='middle';x.fillStyle='#fff';font(900,px);x.fillText(n,X+bw-26*U,Y+(r?bh*.34:bh/2));
+ if(r){font(700,sp);x.fillStyle=TH.acc;x.fillText(r,X+bw-26*U,Y+bh*.74)}x.restore()}
 const _ds=drawSeg;
 window.drawSeg=function(g,lt,tl,t){_ds(g,lt,tl,t);
- const h=$('hook').value.trim(),first=g.k==='head'||(g.k==='slide'&&g.i===0&&!tl.segs.some(s=>s.k==='head'));
- if(h&&first&&lt<2.2)hookDraw(lt,h);if(!PRO)wm()};
+ const h=$('hook').value.trim(),n=$('ltN').value.trim(),r=$('ltR').value.trim(),
+  first=g.k==='head'||(g.k==='slide'&&g.i===0&&!tl.segs.some(s=>s.k==='head'));
+ if(h&&first&&lt<2.2)hookDraw(lt,h);
+ if(n&&g.k==='slide'&&g.i===0)lowerThird(lt,n,r)};
+
+/* غلاف + حجم متوقع */
+$('thumb').onclick=async()=>{await fontsReady();setFormat();const tl=timeline(),
+ g=tl.segs.find(s=>s.k==='head')||tl.segs.find(s=>s.k==='slide')||tl.segs[0];
+ lastSeg=-1;snapAt=-1;await renderFrame(g.t0+Math.min(2.4,g.t1-g.t0-.1),tl,'still');
+ cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='cover.jpg';a.click();drawStill()},'image/jpeg',.9)};
 const _d=drawStill;
 window.drawStill=async function(){await _d();try{const T=parseFloat($('tlen').textContent)||0,mb=T*(Math.max(25e4,W*H*.85)+64e3)/8/1048576;
  $('est').textContent=`📦 الحجم المتوقع ≈ ${mb.toFixed(1)} MB — المدة ${T.toFixed(0)} ث`+(mb>16?' ⚠️ أكبر من حد واتساب':'')}catch(e){}};
 
-/* منشور فيسبوك جاهز + الترخيص */
+/* منشور فيسبوك جاهز */
 const c2=document.createElement('div');c2.className='card';
 c2.innerHTML=`<h3>📣 منشور فيسبوك جاهز</h3><button class="b3" id="capGo">✍️ توليد نص المنشور ونسخه</button>
-<textarea id="capOut" style="min-height:130px;margin-top:8px"></textarea>
-<h3 style="margin-top:16px">🔑 ترخيص النسخة الاحترافية</h3>
-<div class="note" id="licSt"></div>
-<div class="row"><div><label>اسم المشترك</label><input type="text" id="licN"></div><div><label>مفتاح التفعيل</label><input type="text" id="licK" placeholder="AJE-XXXXXXX"></div></div>
-<button class="b1" id="licGo" style="margin-top:8px">تفعيل</button>`;
+<textarea id="capOut" style="min-height:130px;margin-top:8px"></textarea>`;
 $('btnMake').closest('.card').after(c2);
-const lst=()=>{$('licSt').textContent=PRO?'✅ نسخة احترافية: بدون علامة مائية':'النسخة المجانية: تظهر علامة «صُنع بـ غرفة الأخبار» على الفيديو'};lst();
 $('capGo').onclick=async()=>{readC();const h=C.head.replace(/\*/g,''),f=((slideList()[0]||{}).text||'').replace(/\*/g,'');
  const t=`🔴 ${C.cat} | ${h}\n📍 ${C.loc}\n\n${f}\n\n📲 تابعوا ${C.page} لتصلكم الأخبار أولًا بأول\n${C.phone?'📞 واتساب: '+C.phone+'\n':''}\n#موريتانيا #نواكشوط #${C.page.replace(/\s+/g,'_')} #عاجل`;
  $('capOut').value=t;try{await navigator.clipboard.writeText(t);status('✅ نُسخ نص المنشور','#00e5ff')}catch(e){}};
-$('licGo').onclick=()=>{const n=$('licN').value,k=$('licK').value.trim().toUpperCase();
- if(n&&k===genKey(n)){localStorage.setItem('aje_lic',JSON.stringify({n,k}));PRO=true;lst();drawStillSoon();status('✅ تم التفعيل','#00e5ff')}else status('❌ مفتاح غير صحيح','#ff4757')};
 try{const d=localStorage.getItem('aje_draft');if(d)$('qText').value=d;$('qText').addEventListener('input',()=>localStorage.setItem('aje_draft',$('qText').value))}catch(e){}
 drawStill();
 })();
